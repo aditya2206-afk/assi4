@@ -1,0 +1,73 @@
+<!doctype html>
+<html>
+  <head>
+    <title>GitHub Repository Finder</title>
+    <link rel="stylesheet" href="github.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h2>GitHub Repository Finder</h2>
+
+      <div class="search-box">
+        <input type="text" id="username" placeholder="Enter GitHub Username" />
+        <button onclick="getRepos()">Search</button>
+      </div>
+
+      <table id="repoTable">
+        <thead>
+          <tr>
+            <th>Repository Name</th>
+            <th>Description</th>
+            <th>Link</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <script>
+      function getRepos() {
+        var username = document.getElementById("username").value;
+
+        if (username === "") {
+          alert("Please enter username");
+          return;
+        }
+
+        var url = "https://api.github.com/users/" + username + "/repos";
+
+        var xhr = new XMLHttpRequest();
+        xhr.open("GET", url, true);
+
+        xhr.onload = function () {
+          if (xhr.status === 200) {
+            var repos = JSON.parse(xhr.responseText);
+            var tbody = document.querySelector("#repoTable tbody");
+            tbody.innerHTML = "";
+
+            for (var i = 0; i < repos.length; i++) {
+              var row =
+                "<tr>" +
+                "<td>" +
+                repos[i].name +
+                "</td>" +
+                "<td>" +
+                (repos[i].description || "No description") +
+                "</td>" +
+                "<td><a href='" +
+                repos[i].html_url +
+                "' target='_blank'>View</a></td>" +
+                "</tr>";
+
+              tbody.innerHTML += row;
+            }
+          } else {
+            alert("User not found");
+          }
+        };
+
+        xhr.send();
+      }
+    </script>
+  </body>
+</html>
